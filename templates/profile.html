@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Saya - CRUD App{% endblock %}
+
+{% block header %}Profil Saya{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Informasi Profil</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="action" value="update_profile">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        <small class="text-muted">Username tidak dapat diubah</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Nama Lengkap *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Ganti Password</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Password Saat Ini</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">Password Baru</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" required>
+                        <small class="text-muted">Minimal 6 karakter</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Ganti Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header">
+        <h5 class="mb-0">Informasi Akun</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>ID Pengguna:</strong> {{ user.id }}</p>
+        <p><strong>Tipe Akun:</strong> 
+            {% if user.is_admin %}
+            <span class="badge bg-danger">Administrator</span>
+            {% else %}
+            <span class="badge bg-info">Pengguna Biasa</span>
+            {% endif %}
+        </p>
+        <p><strong>Bergabung Sejak:</strong> {{ user.created_at if user.created_at else 'Informasi tidak tersedia' }}</p>
+    </div>
+</div>
+{% endblock %}

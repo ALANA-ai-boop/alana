@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Produk - CRUD App{% endblock %}
+
+{% block header %}Daftar Produk{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-body">
+        <form method="GET" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Cari produk..." value="{{ search }}">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Cari
+                </button>
+                {% if search %}
+                <a href="{{ url_for('products') }}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Reset
+                </a>
+                {% endif %}
+            </div>
+        </form>
+        
+        {% if products %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Produk</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        {% if current_user.is_admin %}
+                        <th>Pemilik</th>
+                        {% endif %}
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product['id'] }}</td>
+                        <td>{{ product['name'] }}</td>
+                        <td>{{ product['category'] or '-' }}</td>
+                        <td>Rp {{ "{:,.0f}".format(product['price']) }}</td>
+                        <td>
+                            {% if product['stock'] < 10 %}
+                            <span class="badge bg-warning">{{ product['stock'] }}</span>
+                            {% else %}
+                            {{ product['stock'] }}
+                            {% endif %}
+                            
+                        </td>
+                        {% if current_user.is_admin %}   
+                        <td>{{ product['username'] }}</td>
+                        {% endif %}
+                        <td>
+                            <a href="{{ url_for('edit_product', product_id=product['id']) }}" 
+                               class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        
+                            <button class="btn btn-sm btn-danger btn-delete"
+                                    data-id="{{ product['id'] }}"
+                                    data-name="{{ product['name'] }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if total_pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if current_page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page - 1 }}{% if search %}&search={{ search }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for page in range(1, total_pages + 1) %}
+                <li class="page-item {% if page == current_page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ page }}{% if search %}&search={{ search }}{% endif %}">{{ page }}</a>
+                </li>
+                {% endfor %}
+                
+                {% if current_page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page + 1 }}{% if search %}&search={{ search }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        <p class="text-muted mt-3">Total produk: {{ total }}</p>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-2">Belum ada produk</p>
+            <a href="{{ url_for('add_product') }}" class="btn btn-primary">Tambah Produk</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.btn-delete').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const name = this.getAttribute('data-name');
+    
+            if (confirm(`Apakah Anda yakin ingin menghapus produk "${name}"?`)) {
+                window.location.href = `/products/delete/${id}`;
+            }
+        });
+    });
+    </script>
+</script>
+{% endblock %}
